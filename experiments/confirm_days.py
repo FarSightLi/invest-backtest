@@ -74,6 +74,27 @@ def main():
                     **{f"oos_{k}": v for k, v in oos_m.items()},
                 })
     pd.DataFrame(grid).to_csv(OUT_DIR / "grid.csv", index=False, float_format="%.8f")
+
+    # 成交延迟敏感性：确认天数 × 额外执行延迟交易日数
+    lag_rows = []
+    for days in CONFIRM_DAYS:
+        for extra in (0, 1, 2, 3, 5, 10):
+            run_cfg = {
+                **cfg,
+                "signal": {"confirm_days": days},
+                "execution": {"price": "open", "lag": 1 + extra},
+            }
+            res = run_backtest(panel, x, low0, high0, run_cfg)
+            full = compute_metrics(res.nav, res.trades, res.positions)
+            lag_rows.append({
+                "confirm_days": days,
+                "lag": 1 + extra,
+                **{k: full[k] for k in ("cagr", "sharpe", "max_drawdown", "trades")},
+                "trade_dates": ";".join(str(d.date()) for d in res.trades["date"]),
+            })
+    pd.DataFrame(lag_rows).to_csv(
+        OUT_DIR / "lag_sensitivity.csv", index=False, float_format="%.8f"
+    )
     print(summary.to_string(index=False))
 
 
