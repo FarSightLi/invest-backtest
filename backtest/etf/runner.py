@@ -36,7 +36,8 @@ def _latest_signal(panel, x, result, cfg):
     low = float(thresholds["low"])
     high = float(thresholds["high"])
     initial = cfg["initial_position"]
-    desired = desired_positions(x, low, high, initial)
+    confirm_days = int((cfg.get("signal") or {}).get("confirm_days", 1))
+    desired = desired_positions(x, low, high, initial, confirm_days)
     date = panel.index[-1]
     xv = float(x.loc[date])
     if xv < low:

@@ -57,7 +57,8 @@ def run_backtest(panel, x, low, high, cfg, initial_position=None):
     high_open = panel["high_open"].to_numpy(dtype=float)
     high_close = panel["high_close"].to_numpy(dtype=float)
     x_arr = x.to_numpy(dtype=float)
-    desired = desired_positions(x, low, high, initial).to_numpy()
+    confirm_days = int((cfg.get("signal") or {}).get("confirm_days", 1))
+    desired = desired_positions(x, low, high, initial, confirm_days).to_numpy()
 
     rf_daily = (1.0 + cash_annual) ** (1.0 / TRADING_DAYS) - 1.0
     equity = initial_capital

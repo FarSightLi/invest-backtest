@@ -83,4 +83,10 @@ def load_config(path):
     if execution["price"] == "open" and execution["lag"] < 1:
         raise ValueError("开盘成交模式下 execution.lag 至少为 1（收盘算信号，最早次日开盘成交）")
 
+    signal = cfg.setdefault("signal", {})
+    confirm_days = int(signal.setdefault("confirm_days", 1))
+    if confirm_days < 1:
+        raise ValueError("signal.confirm_days 至少为 1")
+    signal["confirm_days"] = confirm_days
+
     return cfg

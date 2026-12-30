@@ -50,6 +50,18 @@ class SignalTests(unittest.TestCase):
         )
 
 
+    def test_confirm_days_requires_consecutive_breach(self):
+        idx = pd.bdate_range("2024-01-01", periods=9)
+        x = pd.Series([0.15, 0.25, 0.15, 0.15, 0.39, 0.35, 0.25, 0.35, 0.39], index=idx)
+        got = list(desired_positions(x, 0.20, 0.30, "cash", confirm_days=3))
+        # 低侧只连续 2 天不切换；高侧 d4 断档重置，d5-d6 仅连续 2 天
+        self.assertEqual(got, ["cash"] * 9)
+
+        x2 = pd.Series([0.15, 0.15, 0.15, 0.25, 0.35, 0.35, 0.35, 0.25, 0.15], index=idx)
+        got2 = list(desired_positions(x2, 0.20, 0.30, "cash", confirm_days=3))
+        self.assertEqual(got2, ["cash", "cash", "low", "low", "low", "low", "high", "high", "high"])
+
+
 class EngineOpenTests(unittest.TestCase):
     def test_next_open_execution_costs_and_returns(self):
         rows = {
